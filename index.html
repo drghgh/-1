@@ -1,0 +1,2404 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AS3G POS</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+}
+
+:root {
+  --primary: #2563eb;
+  --secondary: #64748b;
+  --success: #10b981;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --info: #06b6d4;
+  --light: #f8fafc;
+  --dark: #1e293b;
+  --border: #e2e8f0;
+  --sidebar-bg: #1e293b;
+  --gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+[data-theme="dark"] {
+  --light: #1e293b;
+  --dark: #f8fafc;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  margin: 0;
+  padding: 0;
+  background: var(--light);
+  color: var(--dark);
+  direction: rtl;
+  overflow-x: hidden;
+  font-size: 16px;
+  line-height: 1.6;
+  transition: all 0.3s ease;
+}
+
+.app-container {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 280px;
+  background: var(--sidebar-bg);
+  color: var(--sidebar-text);
+  padding: 1.5rem;
+  position: fixed;
+  height: 100vh;
+  transition: all 0.3s ease;
+  box-shadow: 2px 0 10px rgb(255, 255, 255);
+  overflow-y: auto;
+}
+
+.logo {
+  text-align: center;
+  margin-bottom: 2rem;
+  padding: 1rem;
+  background: var(--gradient);
+  border-radius: 12px;
+}
+
+.logo h2 {
+  color: white;
+  font-size: 1.8rem;
+  margin-bottom: 0.5rem;
+}
+
+.logo .version {
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+
+.nav-menu {
+  list-style: none;
+}
+
+.nav-item {
+  margin-bottom: 0.5rem;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  color: white;
+  border-radius: 8px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.nav-link:hover {
+  background: rgb(34, 20, 161);
+  transform: translateX(5px);
+}
+
+.nav-link.active {
+  background: var(--primary);
+  box-shadow: 0 4px 12px rgb(255, 255, 255);
+}
+
+.nav-icon {
+  font-size: 1.1rem;
+}
+
+.main-content {
+  flex: 1;
+  margin-right: 280px;
+  padding: 1rem;
+  transition: all 0.3s ease;
+}
+
+.header {
+  background: white;
+  padding: 1.5rem 2rem;
+  border-radius: 16px;
+  margin-bottom: 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 4px 20px rgb(104, 39, 39);
+  border: 1px solid var(--border);
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.theme-toggle {
+  background: none;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  cursor: pointer;
+  font-size: 1.2rem;
+  transition: all 0.3s ease;
+}
+
+.theme-toggle:hover {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.user-avatar {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  background: var(--gradient);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.user-details {
+  text-align: right;
+}
+
+.user-name {
+  font-weight: 600;
+  color: var(--dark);
+}
+
+.user-role {
+  font-size: 0.85rem;
+  color: var(--secondary);
+}
+
+.page {
+  display: none;
+}
+
+.page.active {
+  display: block;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.section-card {
+  background: white;
+  border-radius: 16px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--border);
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--dark);
+}
+
+.products-container {
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  gap: 1.5rem;
+}
+
+.products-search {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.search-input {
+  flex: 1;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.filter-select {
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  background: white;
+  min-width: 150px;
+}
+
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1rem;
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 0.5rem;
+}
+
+.product-card {
+  background: white;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 1.25rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.product-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--gradient);
+  transform: scaleX(0);
+  transition: transform 0.3s ease;
+}
+
+.product-card:hover::before {
+  transform: scaleX(1);
+}
+
+.product-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+  border-color: var(--primary);
+}
+
+.product-name {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: var(--dark);
+}
+
+.product-price {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 0.5rem;
+}
+
+.product-stock {
+  font-size: 0.9rem;
+  color: var(--secondary);
+  margin-bottom: 0.75rem;
+}
+
+.stock-low {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.product-barcode {
+  font-size: 0.8rem;
+  color: var(--secondary);
+  font-family: monospace;
+}
+
+.product-category {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  background: var(--primary);
+  color: white;
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+  font-size: 0.7rem;
+}
+
+.cart-container {
+  background: white;
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--border);
+  height: fit-content;
+}
+
+.cart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 2px solid var(--border);
+}
+
+.cart-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.cart-count {
+  background: var(--primary);
+  color: white;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.cart-items {
+  max-height: 300px;
+  overflow-y: auto;
+  margin-bottom: 1rem;
+}
+
+.cart-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem;
+  margin-bottom: 0.5rem;
+  background: var(--light);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+
+.cart-item-info {
+  flex: 1;
+}
+
+.cart-item-name {
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.cart-item-details {
+  font-size: 0.85rem;
+  color: var(--secondary);
+}
+
+.cart-item-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.qty-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--primary);
+  background: white;
+  color: var(--primary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.qty-btn:hover {
+  background: var(--primary);
+  color: white;
+}
+
+.qty-display {
+  font-weight: 600;
+  min-width: 30px;
+  text-align: center;
+}
+
+.customer-section {
+  margin-bottom: 1rem;
+  padding: 1rem;
+  background: var(--light);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+
+.customer-select {
+  width: 100%;
+  padding: 0.5rem;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 0.75rem;
+}
+
+.discount-section {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.discount-input {
+  flex: 1;
+  padding: 0.5rem;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+}
+
+.discount-type {
+  padding: 0.5rem;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  background: white;
+}
+
+.cart-summary {
+  background: var(--light);
+  border-radius: 12px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+  font-size: 0.95rem;
+}
+
+.summary-row.total {
+  font-size: 1.1rem;
+  font-weight: 700;
+  padding-top: 0.5rem;
+  border-top: 2px solid var(--border);
+  color: var(--primary);
+}
+
+.payment-section {
+  margin-bottom: 1rem;
+}
+
+.payment-methods {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.payment-method {
+  padding: 0.75rem;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  background: white;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.payment-method.active {
+  border-color: var(--primary);
+  background: rgba(37, 99, 235, 0.1);
+  color: var(--primary);
+}
+
+.cart-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.btn {
+  padding: 0.75rem 1.5rem;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: all 0.3s ease;
+  font-size: 0.9rem;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: white;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+}
+
+.btn-primary:hover {
+  background: #1d4ed8;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.4);
+}
+
+.btn-success {
+  background: var(--success);
+  color: white;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+.btn-success:hover {
+  background: #059669;
+  transform: translateY(-2px);
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: white;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+}
+
+.btn-danger:hover {
+  background: #dc2626;
+  transform: translateY(-2px);
+}
+
+.btn-warning {
+  background: var(--warning);
+  color: white;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+}
+
+.btn-secondary {
+  background: var(--secondary);
+  color: white;
+}
+
+.btn-outline {
+  background: transparent;
+  border: 2px solid var(--primary);
+  color: var(--primary);
+}
+
+.btn-outline:hover {
+  background: var(--primary);
+  color: white;
+}
+
+.table-container {
+  background: white;
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--border);
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+}
+
+th {
+  background: var(--light);
+  padding: 1rem 0.75rem;
+  text-align: right;
+  font-weight: 600;
+  color: var(--dark);
+  border-bottom: 2px solid var(--border);
+}
+
+td {
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+}
+
+tr:hover {
+  background: rgba(37, 99, 235, 0.05);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.form-group {
+  margin-bottom: 1rem;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  color: var(--dark);
+}
+
+.form-input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.stat-card {
+  background: white;
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--gradient);
+}
+
+.stat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.stat-title {
+  font-size: 0.9rem;
+  color: var(--secondary);
+  font-weight: 600;
+}
+
+.stat-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+}
+
+.stat-value {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--dark);
+  margin-bottom: 0.5rem;
+}
+
+.stat-change {
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.stat-change.positive {
+  color: var(--success);
+}
+
+.stat-change.negative {
+  color: var(--danger);
+}
+
+.alert {
+  padding: 1rem 1.5rem;
+  border-radius: 12px;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 500;
+}
+
+.alert-success {
+  background: rgba(16, 185, 129, 0.1);
+  color: var(--success);
+  border: 2px solid rgba(16, 185, 129, 0.2);
+}
+
+.alert-danger {
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--danger);
+  border: 2px solid rgba(239, 68, 68, 0.2);
+}
+
+.alert-warning {
+  background: rgba(245, 158, 11, 0.1);
+  color: var(--warning);
+  border: 2px solid rgba(245, 158, 11, 0.2);
+}
+
+.alert-info {
+  background: rgba(6, 182, 212, 0.1);
+  color: var(--info);
+  border: 2px solid rgba(6, 182, 212, 0.2);
+}
+
+.modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  justify-content: center;
+  align-items: center;
+  backdrop-filter: blur(5px);
+}
+
+.modal.show {
+  display: flex;
+}
+
+.modal-content {
+  background: white;
+  border-radius: 16px;
+  padding: 2rem;
+  max-width: 500px;
+  width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--border);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--border);
+}
+
+.modal-title {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: var(--secondary);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.modal-close:hover {
+  background: var(--danger);
+  color: white;
+}
+
+.tabs {
+  display: flex;
+  border-bottom: 2px solid var(--border);
+  margin-bottom: 1.5rem;
+}
+
+.tab {
+  padding: 0.75rem 1.5rem;
+  cursor: pointer;
+  border: none;
+  background: none;
+  font-weight: 600;
+  color: var(--secondary);
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.tab.active {
+  color: var(--primary);
+}
+
+.tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--primary);
+}
+
+.login-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gradient);
+  padding: 1rem;
+}
+
+.login-box {
+  width: 400px;
+  background: white;
+  padding: 2.5rem;
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+  border: 1px solid var(--border);
+}
+
+.login-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.login-title {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--dark);
+  margin-bottom: 0.5rem;
+}
+
+.login-subtitle {
+  color: var(--secondary);
+  font-size: 0.9rem;
+}
+
+.login-form {
+  margin-bottom: 2rem;
+}
+
+.login-info {
+  text-align: center;
+  padding: 1.5rem;
+  background: var(--light);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+
+.login-info p {
+  margin-bottom: 0.5rem;
+  color: var(--secondary);
+  font-size: 0.9rem;
+}
+
+.activation-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.activation-status.active {
+  background: rgba(16, 185, 129, 0.1);
+  color: var(--success);
+}
+
+.activation-status.inactive {
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--danger);
+}
+
+@media (max-width: 1200px) {
+  .sidebar {
+    width: 250px;
+  }
+  .main-content {
+    margin-right: 250px;
+  }
+  .products-container {
+    grid-template-columns: 1fr 350px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .sidebar {
+    position: absolute;
+    right: -280px;
+    top: 0;
+    height: 100%;
+    z-index: 999;
+  }
+  .sidebar.active {
+    right: 0;
+  }
+  .main-content {
+    margin-right: 0;
+  }
+  .products-container {
+    grid-template-columns: 1fr;
+  }
+  .stats-grid {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .header {
+    flex-direction: column;
+    gap: 1rem;
+    text-align: center;
+  }
+  .products-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .login-box {
+    width: 90%;
+  }
+  .cart-actions {
+    flex-direction: column;
+  }
+  .payment-methods {
+    grid-template-columns: 1fr;
+  }
+}
+
+.notification {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: white;
+  padding: 1rem 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  z-index: 1001;
+  display: none;
+  border: 1px solid var(--border);
+}
+
+.notification.show {
+  display: block;
+  animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+  from { transform: translateX(-50%) translateY(-100%); opacity: 0; }
+  to { transform: translateX(-50%) translateY(0); opacity: 1; }
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 0.375rem;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.badge-success {
+  color: white;
+  background-color: var(--success);
+}
+
+.badge-danger {
+  color: white;
+  background-color: var(--danger);
+}
+
+.badge-warning {
+  color: white;
+  background-color: var(--warning);
+}
+
+.badge-info {
+  color: white;
+  background-color: var(--info);
+}
+</style>
+</head>
+<body>
+
+<div id="notification" class="notification"></div>
+<div id="login-page" class="login-container">
+
+  <div class="login-box">
+    <div class="login-header">
+      <h1 class="login-title">🏪 AS3G POS</h1>
+      <p class="login-subtitle">نظام نقاط البيع </p>
+    </div>
+    
+    <div class="login-form">
+      <div class="form-group">
+        <label class="form-label">اسم المستخدم</label>
+        <input id="login-username" type="text" class="form-input" placeholder="أدخل اسم المستخدم" />
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">كلمة المرور</label>
+        <input id="login-password" type="password" class="form-input" placeholder="أدخل كلمة المرور" />
+      </div>
+      
+      <button class="btn btn-primary" onclick="login()" style="width: 100%; justify-content: center;">
+        🔐 تسجيل الدخول
+      </button>
+    </div>
+    
+    <div class="login-info">
+      <p><strong>المطور:</strong> AS3G</p>
+      <p><strong>للتواصل:</strong> 01556773660</p>
+      <div id="activationInfo" class="activation-status inactive">
+        ❌ غير مفعل
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة التفعيل -->
+<div id="activationModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 class="modal-title">🔐 تفعيل البرنامج</h3>
+      <button class="modal-close" onclick="closeActivationModal()">×</button>
+    </div>
+    <div>
+      <p style="margin-bottom: 1rem; color: var(--secondary);">
+        أدخل كود التفعيل للاستمرار في استخدام البرنامج
+      </p>
+      <div class="form-group">
+        <label class="form-label">كود التفعيل</label>
+        <input id="activationCodeInput" type="text" class="form-input" placeholder="أدخل كود التفعيل" />
+      </div>
+      <div class="alert alert-info">
+        <span>💡</span>
+        <div>
+          <strong>معلومة:</strong><br>
+          تواصل مع المطور للحصول على كود التفعيل<br>
+          الهاتف: 01556773660
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="submitActivation()" style="width: 100%; justify-content: center;">
+        ✅ تفعيل البرنامج
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<div id="app" class="app-container" style="display:none;">
+  <aside class="sidebar" id="sidebar">
+    <div class="logo">
+      <h2>🏪 AS3G POS</h2>
+      <div class="version">الإصدار 2.0 المتقدم</div>
+    </div>
+    
+    <ul class="nav-menu">
+      <li class="nav-item">
+        <a class="nav-link active" data-page="dashboard">
+          <span class="nav-icon">📊</span>
+          لوحة التحكم
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" data-page="cashier">
+          <span class="nav-icon">🛒</span>
+          الكاشير
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" data-page="inventory">
+          <span class="nav-icon">📦</span>
+          المخزون
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" data-page="customers">
+          <span class="nav-icon">👥</span>
+          العملاء
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" data-page="suppliers">
+          <span class="nav-icon">🏭</span>
+          الموردين
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" data-page="expenses">
+          <span class="nav-icon">💰</span>
+          المصاريف اليومية
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" onclick="viewCamerasCashier()">
+          <span class="nav-icon">📹</span>
+          الكاميرات
+        </a>
+      </li>
+      <li class="nav-item admin-only">
+        <a class="nav-link" data-page="reports">
+          <span class="nav-icon">📈</span>
+          التقارير
+        </a>
+      </li>
+      <li class="nav-item admin-only">
+        <a class="nav-link" data-page="analytics">
+          <span class="nav-icon">📊</span>
+          التحليلات
+        </a>
+      </li>
+      <li class="nav-item admin-only">
+        <a class="nav-link" data-page="settings">
+          <span class="nav-icon">⚙️</span>
+          الإعدادات
+        </a>
+      </li>
+      <li class="nav-item">
+        <a id="logout-btn" class="nav-link">
+          <span class="nav-icon">🚪</span>
+          تسجيل خروج
+        </a>
+      </li>
+    </ul>
+  </aside>
+
+  <main class="main-content">
+    <div class="header">
+      <div class="header-left">
+        <h2 id="page-title">📊 لوحة التحكم</h2>
+        <button class="theme-toggle" onclick="toggleTheme()" title="تغيير الوضع">
+          🌙
+        </button>
+      </div>
+      <div class="user-info">
+        <div class="user-avatar">👤</div>
+        <div class="user-details">
+          <div id="user-name" class="user-name">المدير</div>
+          <div id="user-role" class="user-role">مدير النظام</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- صفحة لوحة التحكم -->
+    <section id="dashboard-page" class="page active">
+      <div class="stats-grid">
+        <div class="stat-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3);">
+          <div class="stat-header">
+            <span class="stat-title" style="color: rgba(255,255,255,0.9);">مبيعات اليوم</span>
+            <div class="stat-icon" style="background: rgba(255,255,255,0.2); color: white;">💰</div>
+          </div>
+          <div class="stat-value" id="todaySales" style="color: white; text-shadow: 0 2px 4px rgba(0,0,0,0.3);">0</div>
+          <div class="stat-change positive" style="color: rgba(255,255,255,0.8);">
+            <span>📈</span>
+            <span>+12% من الأمس</span>
+          </div>
+        </div>
+
+        <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; border: none; box-shadow: 0 8px 32px rgba(240, 147, 251, 0.3);">
+          <div class="stat-header">
+            <span class="stat-title" style="color: rgba(255,255,255,0.9);">عدد المعاملات</span>
+            <div class="stat-icon" style="background: rgba(255,255,255,0.2); color: white;">🧾</div>
+          </div>
+          <div class="stat-value" id="todayTransactions" style="color: white; text-shadow: 0 2px 4px rgba(0,0,0,0.3);">0</div>
+          <div class="stat-change positive" style="color: rgba(255,255,255,0.8);">
+            <span>📈</span>
+            <span>+8% من الأمس</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-title">عدد العملاء</span>
+            <div class="stat-icon" style="background: rgba(245, 158, 11, 0.1); color: var(--warning);">👥</div>
+          </div>
+          <div class="stat-value" id="totalCustomers">0</div>
+          <div class="stat-change positive">
+            <span>📈</span>
+            <span>+5 عملاء جدد</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-title">المنتجات منخفضة المخزون</span>
+            <div class="stat-icon" style="background: rgba(239, 68, 68, 0.1); color: var(--danger);">⚠️</div>
+          </div>
+          <div class="stat-value" id="lowStockItems">0</div>
+          <div class="stat-change negative">
+            <span>📉</span>
+            <span>يحتاج إعادة تموين</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">
+          <span>📈</span>
+          مخطط المبيعات الأسبوعية
+        </div>
+        <div style="display: flex; align-items: center; justify-content: center; height: 200px; color: var(--secondary);">
+          📊 الرسم البياني قيد التحميل...
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">
+          <span>🔔</span>
+          التنبيهات والمهام
+        </div>
+        <div id="alertsContainer">
+          <div class="alert alert-warning">
+            <span>⚠️</span>
+            <div>
+              <strong>تنبيه مخزون:</strong> هناك 3 منتجات تحتاج إعادة تموين
+            </div>
+          </div>
+          <div class="alert alert-info">
+            <span>💡</span>
+            <div>
+              <strong>اقتراح:</strong> أفضل أوقات البيع من 2-5 مساءً
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- صفحة الكاشير -->
+    <section id="cashier-page" class="page">
+      <div class="products-container">
+        <div>
+          <div class="section-card">
+            <div class="section-title">
+              <span>🛍️</span>
+              المنتجات
+            </div>
+            
+            <div class="products-search">
+              <input id="searchInput" type="text" class="search-input" 
+                     placeholder="🔍 ابحث عن منتج..." oninput="filterProducts()" />
+              <select id="categoryFilter" class="filter-select" onchange="filterProducts()">
+                <option value="">جميع الفئات</option>
+                <option value="البان">البان</option>
+                <option value="طعام">طعام</option>
+                <option value="أخرى">أخرى</option>
+              </select>
+            </div>
+            
+            <div style="margin-top: 1rem; padding: 1rem; background: #f8f9fa; border-radius: 8px; border: 2px dashed #dee2e6;">
+              <label class="form-label" style="margin-bottom: 0.5rem; display: block; font-weight: bold; color: #495057;">📱 مسح الباركود</label>
+              <input id="barcodeInput" type="text" class="form-input" 
+                     placeholder="امسح الباركود هنا أو اكتبه واضغط Enter..." 
+                     style="font-family: monospace; font-size: 1.2rem; text-align: center; background: white; border: 2px solid #007bff;"
+                     onkeypress="handleBarcodeEnter(event)" 
+                     oninput="handleBarcodeInput(event)" />
+              <div style="font-size: 0.85rem; color: #6c757d; margin-top: 0.5rem; text-align: center;">
+                💡 امسح الباركود أو اكتبه واضغط Enter لإضافة المنتج للسلة
+              </div>
+            </div>
+            
+            <div id="products-grid" class="products-grid"></div>
+          </div>
+        </div>
+
+        <div class="cart-container">
+          <div class="cart-header">
+            <div class="cart-title">
+              🛒 السلة
+              <span class="cart-count" id="cartCount">0</span>
+            </div>
+            <button class="btn btn-danger" onclick="clearCart()" style="padding: 0.5rem;">
+              🗑️
+            </button>
+          </div>
+
+          <div class="customer-section">
+            <label class="form-label">العميل</label>
+            <select id="customerSelect" class="customer-select">
+              <option value="">عميل عادي</option>
+            </select>
+            <button class="btn btn-outline" onclick="openCustomerModal()" style="width: 100%; margin-top: 0.5rem;">
+              👤 إضافة عميل جديد
+            </button>
+          </div>
+
+          <div id="cart-items" class="cart-items"></div>
+
+          <div class="discount-section">
+            <input id="discountInput" type="number" class="discount-input" placeholder="الخصم" min="0" oninput="calculateTotal()" />
+            <select id="discountType" class="discount-type" onchange="calculateTotal()">
+              <option value="percent">%</option>
+              <option value="fixed">ج.م</option>
+            </select>
+          </div>
+
+          <div class="cart-summary">
+            <div class="summary-row">
+              <span>المجموع الفرعي:</span>
+              <span id="subtotal">0 ج.م</span>
+            </div>
+            <div class="summary-row">
+              <span>الخصم:</span>
+              <span id="discount">0 ج.م</span>
+            </div>
+            <div class="summary-row">
+              <span>الضرائب:</span>
+              <span id="taxes">0 ج.م</span>
+            </div>
+            <div class="summary-row total">
+              <span>الإجمالي:</span>
+              <span id="total">0 ج.م</span>
+            </div>
+          </div>
+
+          <div class="payment-section">
+            <label class="form-label">طريقة الدفع</label>
+            <div class="payment-methods">
+              <div class="payment-method active" onclick="selectPaymentMethod('cash')">
+                💰 نقدي
+              </div>
+              <div class="payment-method" onclick="selectPaymentMethod('card')">
+                💳 بطاقة
+              </div>
+              <div class="payment-method" onclick="selectPaymentMethod('transfer')">
+                🏦 تحويل
+              </div>
+              <div class="payment-method" onclick="selectPaymentMethod('wallet')">
+                📱 محفظة
+              </div>
+            </div>
+          </div>
+
+          <div class="cart-actions">
+            <button class="btn btn-success" onclick="completeSale()" style="flex: 1;">
+              ✅ إتمام البيع
+            </button>
+            </button>
+            <button class="btn btn-warning" onclick="holdSale()">
+              ⏸️ تعليق
+            </button>
+            <button class="btn btn-secondary" onclick="testPrint()">
+              🖨️ اختبار طباعة
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- صفحة المخزون -->
+    <section id="inventory-page" class="page">
+      <div class="section-card">
+        <div class="section-title">
+          <span>📦</span>
+          إدارة المخزون
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">اسم المنتج</label>
+            <input id="productName" type="text" class="form-input" placeholder="أدخل اسم المنتج" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">السعر</label>
+            <input id="productPrice" type="number" class="form-input" placeholder="0.00" step="0.01" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">تكلفة الشراء</label>
+            <input id="productCost" type="number" class="form-input" placeholder="0.00" step="0.01" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">الكمية</label>
+            <input id="productStock" type="number" class="form-input" placeholder="0" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">الفئة</label>
+            <select id="productCategory" class="form-input">
+              <option value="إلكترونيات">إلكترونيات</option>
+              <option value="ملابس">ملابس</option>
+              <option value="طعام">طعام</option>
+              <option value="أخرى">أخرى</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">الحد الأدنى للمخزون</label>
+            <input id="productMinStock" type="number" class="form-input" placeholder="5" value="5" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">الباركود</label>
+            <div style="display: flex; gap: 0.5rem;">
+              <input id="productBarcode" type="text" class="form-input" placeholder="اختياري" style="flex: 1;" />
+              <button class="btn btn-outline" onclick="scanBarcodeForProduct()" style="padding: 0.5rem 1rem;">
+                📱 مسح
+              </button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">تاريخ انتهاء الصلاحية</label>
+            <input id="productExpiry" type="date" class="form-input" />
+          </div>
+        </div>
+
+        <div style="margin-bottom: 1rem;">
+          <button class="btn btn-primary" onclick="addProduct()">
+            ➕ إضافة منتج
+          </button>
+          <button class="btn btn-outline" onclick="importProducts()">
+            📥 استيراد من Excel
+          </button>
+          <button class="btn btn-outline" onclick="exportProducts()">
+            📤 تصدير إلى Excel
+          </button>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <div class="section-title">
+          <span>📋</span>
+          قائمة المخزون
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>المنتج</th>
+              <th>الفئة</th>
+              <th>السعر</th>
+              <th>التكلفة</th>
+              <th>هامش الربح</th>
+              <th>المخزون</th>
+              <th>الحالة</th>
+              <th>الباركود</th>
+              <th>انتهاء الصلاحية</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="inventory-list"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- صفحة العملاء -->
+    <section id="customers-page" class="page">
+      <div class="section-card">
+        <div class="section-title">
+          <span>👥</span>
+          إدارة العملاء
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">اسم العميل</label>
+            <input id="customerName" type="text" class="form-input" placeholder="اسم العميل" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">رقم الهاتف</label>
+            <input id="customerPhone" type="tel" class="form-input" placeholder="01xxxxxxxxx" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">البريد الإلكتروني</label>
+            <input id="customerEmail" type="email" class="form-input" placeholder="customer@email.com" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">العنوان</label>
+            <input id="customerAddress" type="text" class="form-input" placeholder="العنوان" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">تاريخ الميلاد</label>
+            <input id="customerBirthday" type="date" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">نوع العضوية</label>
+            <select id="customerType" class="form-input">
+              <option value="عادي">عادي</option>
+              <option value="فضي">فضي</option>
+              <option value="ذهبي">ذهبي</option>
+              <option value="VIP">VIP</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="addCustomer()">
+          👤 إضافة عميل
+        </button>
+      </div>
+
+      <div class="table-container">
+        <div class="section-title">
+          <span>📋</span>
+          قائمة العملاء
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>الاسم</th>
+              <th>الهاتف</th>
+              <th>البريد الإلكتروني</th>
+              <th>العضوية</th>
+              <th>نقاط الولاء</th>
+              <th>إجمالي المشتريات</th>
+              <th>تاريخ آخر زيارة</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="customers-list"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- صفحة الموردين -->
+    <section id="suppliers-page" class="page">
+      <div class="section-card">
+        <div class="section-title">
+          <span>🏭</span>
+          إدارة الموردين
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">اسم المورد</label>
+            <input id="supplierName" type="text" class="form-input" placeholder="اسم المورد" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">اسم الشركة</label>
+            <input id="supplierCompany" type="text" class="form-input" placeholder="اسم الشركة" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">رقم الهاتف</label>
+            <input id="supplierPhone" type="tel" class="form-input" placeholder="01xxxxxxxxx" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">البريد الإلكتروني</label>
+            <input id="supplierEmail" type="email" class="form-input" placeholder="supplier@email.com" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">العنوان</label>
+            <input id="supplierAddress" type="text" class="form-input" placeholder="العنوان" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">نوع المنتجات</label>
+            <input id="supplierProducts" type="text" class="form-input" placeholder="نوع المنتجات المورده" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">شروط الدفع</label>
+            <select id="supplierPaymentTerms" class="form-input">
+              <option value="نقدي">نقدي</option>
+              <option value="آجل 15 يوم">آجل 15 يوم</option>
+              <option value="آجل 30 يوم">آجل 30 يوم</option>
+              <option value="آجل 60 يوم">آجل 60 يوم</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">تقييم المورد</label>
+            <select id="supplierRating" class="form-input">
+              <option value="ممتاز">⭐⭐⭐⭐⭐ ممتاز</option>
+              <option value="جيد جداً">⭐⭐⭐⭐ جيد جداً</option>
+              <option value="جيد">⭐⭐⭐ جيد</option>
+              <option value="مقبول">⭐⭐ مقبول</option>
+              <option value="ضعيف">⭐ ضعيف</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="addSupplier()">
+          🏭 إضافة مورد
+        </button>
+      </div>
+
+      <div class="table-container">
+        <div class="section-title">
+          <span>📋</span>
+          قائمة الموردين
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>اسم المورد</th>
+              <th>الشركة</th>
+              <th>الهاتف</th>
+              <th>نوع المنتجات</th>
+              <th>شروط الدفع</th>
+              <th>التقييم</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="suppliers-list">
+            <!-- سيتم ملء البيانات ديناميكياً -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- صفحة المصاريف اليومية -->
+    <section id="expenses-page" class="page">
+      <div class="section-card">
+        <div class="section-title">
+          <span>💰</span>
+          إدارة المصاريف اليومية
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">نوع المصروف</label>
+            <select id="expenseType" class="form-input">
+              <option value="إيجار">🏠 إيجار</option>
+              <option value="كهرباء">⚡ كهرباء</option>
+              <option value="مياه">💧 مياه</option>
+              <option value="إنترنت">🌐 إنترنت</option>
+              <option value="هاتف">📞 هاتف</option>
+              <option value="وقود">⛽ وقود</option>
+              <option value="صيانة">🔧 صيانة</option>
+              <option value="مواد تنظيف">🧽 مواد تنظيف</option>
+              <option value="رواتب">👥 رواتب</option>
+              <option value="ضرائب">📋 ضرائب</option>
+              <option value="تأمين">🛡️ تأمين</option>
+              <option value="أخرى">📝 أخرى</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">وصف المصروف</label>
+            <input id="expenseDescription" type="text" class="form-input" placeholder="وصف تفصيلي للمصروف" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">المبلغ</label>
+            <input id="expenseAmount" type="number" class="form-input" placeholder="0.00" step="0.01" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">التاريخ</label>
+            <input id="expenseDate" type="date" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">طريقة الدفع</label>
+            <select id="expensePaymentMethod" class="form-input">
+              <option value="نقدي">💵 نقدي</option>
+              <option value="بنكي">🏦 تحويل بنكي</option>
+              <option value="شيك">📄 شيك</option>
+              <option value="فيزا">💳 فيزا</option>
+              <option value="محفظة إلكترونية">📱 محفظة إلكترونية</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">رقم الفاتورة/الإيصال</label>
+            <input id="expenseReceiptNumber" type="text" class="form-input" placeholder="رقم الفاتورة (اختياري)" />
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="addExpense()">
+          💰 إضافة مصروف
+        </button>
+      </div>
+
+      <div class="section-card" style="margin-top: 1rem;">
+        <div class="section-title">
+          <span>📊</span>
+          إحصائيات المصاريف
+        </div>
+        <div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
+          <div class="stat-card" style="background: #f8f9fa; padding: 1rem; border-radius: 8px; text-align: center;">
+            <div style="font-size: 1.5rem; font-weight: bold; color: #dc3545;" id="todayExpenses">0.00 جنيه</div>
+            <div style="color: #6c757d;">مصاريف اليوم</div>
+          </div>
+          <div class="stat-card" style="background: #f8f9fa; padding: 1rem; border-radius: 8px; text-align: center;">
+            <div style="font-size: 1.5rem; font-weight: bold; color: #fd7e14;" id="monthExpenses">0.00 جنيه</div>
+            <div style="color: #6c757d;">مصاريف الشهر</div>
+          </div>
+          <div class="stat-card" style="background: #f8f9fa; padding: 1rem; border-radius: 8px; text-align: center;">
+            <div style="font-size: 1.5rem; font-weight: bold; color: #6f42c1;" id="yearExpenses">0.00 جنيه</div>
+            <div style="color: #6c757d;">مصاريف السنة</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <div class="section-title">
+          <span>📋</span>
+          سجل المصاريف
+          <div style="display: flex; gap: 0.5rem; margin-right: auto;">
+            <input type="date" id="expenseFilterDate" class="form-input" style="width: auto;" onchange="filterExpenses()" />
+            <select id="expenseFilterType" class="form-input" style="width: auto;" onchange="filterExpenses()">
+              <option value="">جميع الأنواع</option>
+              <option value="إيجار">إيجار</option>
+              <option value="كهرباء">كهرباء</option>
+              <option value="مياه">مياه</option>
+              <option value="وقود">وقود</option>
+              <option value="صيانة">صيانة</option>
+              <option value="رواتب">رواتب</option>
+              <option value="أخرى">أخرى</option>
+            </select>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>التاريخ</th>
+              <th>النوع</th>
+              <th>الوصف</th>
+              <th>المبلغ</th>
+              <th>طريقة الدفع</th>
+              <th>رقم الإيصال</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="expenses-list">
+            <!-- سيتم ملء البيانات ديناميكياً -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- صفحة التقارير -->
+    <section id="reports-page" class="page admin-only">
+      <!-- فلتر المستخدم -->
+      <div class="section-card" style="margin-bottom: 1rem;">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">فلترة حسب المستخدم</label>
+            <select id="userFilter" class="form-input" onchange="filterReportsByUser()">
+              <option value="">جميع المستخدمين</option>
+              <option value="admin">المدير</option>
+              <option value="cashier">الكاشير</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">فلترة حسب التاريخ</label>
+            <input type="date" id="dateFilter" class="form-input" onchange="filterReportsByDate()">
+          </div>
+          <div class="form-group">
+            <button class="btn btn-primary" onclick="resetReportsFilter()">
+              🔄 إعادة تعيين الفلتر
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" onclick="switchReportTab('daily')">يومي</button>
+        <button class="tab" onclick="switchReportTab('weekly')">أسبوعي</button>
+        <button class="tab" onclick="switchReportTab('monthly')">شهري</button>
+        <button class="tab" onclick="switchReportTab('custom')">مخصص</button>
+      </div>
+
+      <div id="daily-reports" class="tab-content">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-header">
+              <span class="stat-title">مبيعات اليوم</span>
+              <div class="stat-icon" style="background: rgba(16, 185, 129, 0.1); color: var(--success);">💰</div>
+            </div>
+            <div class="stat-value" id="dailySalesAmount">0 ج.م</div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-header">
+              <span class="stat-title">صافي الربح</span>
+              <div class="stat-icon" style="background: rgba(37, 99, 235, 0.1); color: var(--primary);">📊</div>
+            </div>
+            <div class="stat-value" id="dailyProfit">0 ج.م</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-header">
+              <span class="stat-title">عدد الفواتير</span>
+              <div class="stat-icon" style="background: rgba(245, 158, 11, 0.1); color: var(--warning);">🧾</div>
+            </div>
+            <div class="stat-value" id="dailyInvoices">0</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-header">
+              <span class="stat-title">متوسط الفاتورة</span>
+              <div class="stat-icon" style="background: rgba(6, 182, 212, 0.1); color: var(--info);">📈</div>
+            </div>
+            <div class="stat-value" id="averageInvoice">0 ج.م</div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title">
+            <span>🏆</span>
+            أكثر المنتجات مبيعاً اليوم
+          </div>
+          <div id="topProducts"></div>
+        </div>
+
+        <!-- إحصائيات المستخدمين -->
+        <div class="section-card admin-only">
+          <div id="userSalesStats"></div>
+        </div>
+
+        <!-- الجداول المنفصلة لكل مستخدم -->
+        <div class="section-card admin-only">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <h3 style="margin: 0; color: var(--text);">📊 جداول المبيعات المنفصلة</h3>
+            <button class="btn btn-primary" onclick="createUserSeparateTables()" style="font-size: 0.9em;">
+              🔄 تحديث الجداول
+            </button>
+          </div>
+          <div id="userSeparateTables"></div>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <div class="section-title">
+          <span>📋</span>
+          تقارير المبيعات المفصلة
+          <div style="margin-right: auto; display: flex; gap: 0.5rem;">
+            <button class="btn btn-outline" onclick="printReports()">🖨️ طباعة</button>
+            <button class="btn btn-success" onclick="importReports()">📥 استيراد Excel</button>
+            <button class="btn btn-primary" onclick="exportReports()">📤 تصدير</button>
+            <button class="btn btn-warning admin-only" onclick="createTestSalesData()" style="font-size: 0.9em;">🧪 بيانات تجريبية</button>
+            <button class="btn btn-danger" onclick="clearReports()">🗑️ مسح</button>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>رقم الفاتورة</th>
+              <th>التاريخ</th>
+              <th>الوقت</th>
+              <th>الكاشير</th>
+              <th>العميل</th>
+              <th>المبلغ</th>
+              <th>طريقة الدفع</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="reports-list"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- صفحة التحليلات -->
+    <section id="analytics-page" class="page admin-only">
+      <div class="section-card">
+        <div class="section-title">
+          <span>📊</span>
+          تحليلات متقدمة
+        </div>
+        
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-header">
+              <span class="stat-title">نمو المبيعات (شهرياً)</span>
+              <div class="stat-icon" style="background: rgba(16, 185, 129, 0.1); color: var(--success);">📈</div>
+            </div>
+            <div class="stat-value">+15%</div>
+            <div class="stat-change positive">
+              <span>📈</span>
+              <span>مقارنة بالشهر السابق</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-header">
+              <span class="stat-title">متوسط زمن المعاملة</span>
+              <div class="stat-icon" style="background: rgba(37, 99, 235, 0.1); color: var(--primary);">⏱️</div>
+            </div>
+            <div class="stat-value">2.5 د</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-header">
+              <span class="stat-title">معدل العائد</span>
+              <div class="stat-icon" style="background: rgba(245, 158, 11, 0.1); color: var(--warning);">🔄</div>
+            </div>
+            <div class="stat-value">2.1%</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-header">
+              <span class="stat-title">رضا العملاء</span>
+              <div class="stat-icon" style="background: rgba(16, 185, 129, 0.1); color: var(--success);">⭐</div>
+            </div>
+            <div class="stat-value">4.8/5</div>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2rem;">
+          <div class="section-card">
+            <div class="section-title">
+              <span>📈</span>
+              تحليل الأداء الشهري
+            </div>
+            <div style="height: 200px; display: flex; align-items: center; justify-content: center; color: var(--secondary);">
+              📊 رسم بياني للأداء الشهري
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-title">
+              <span>🎯</span>
+              أهداف المبيعات
+            </div>
+            <div style="height: 200px; display: flex; align-items: center; justify-content: center; color: var(--secondary);">
+              🎯 مؤشر تحقيق الأهداف
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- صفحة الإعدادات -->
+    <section id="settings-page" class="page admin-only">
+      <div class="section-card">
+        <div class="section-title">
+          <span>⚙️</span>
+          إعدادات النظام
+        </div>
+
+        <div class="tabs">
+          <button class="tab active" onclick="switchSettingsTab('general')">عام</button>
+          <button class="tab" onclick="switchSettingsTab('receipt')">الفاتورة</button>
+          <button class="tab" onclick="switchSettingsTab('printers')">الطابعات</button>
+          <button class="tab" onclick="switchSettingsTab('cameras')">الكاميرات</button>
+          <button class="tab" onclick="switchSettingsTab('users')">المستخدمين</button>
+          <button class="tab" onclick="switchSettingsTab('backup')">النسخ الاحتياطي</button>
+          <button class="tab" onclick="switchSettingsTab('license')">الترخيص</button>
+        </div>
+
+        <!-- إعدادات عامة -->
+        <div id="general-settings" class="tab-content">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">اسم المتجر</label>
+              <input id="storeName" type="text" class="form-input" value="Plate Store" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">عنوان المتجر</label>
+              <input id="storeAddress" type="text" class="form-input" placeholder="عنوان المتجر" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">هاتف المتجر</label>
+              <input id="storePhone" type="tel" class="form-input" placeholder="01xxxxxxxxx" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">بريد المتجر الإلكتروني</label>
+              <input id="storeEmail" type="email" class="form-input" placeholder="store@example.com" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">معدل الضريبة (%)</label>
+              <input id="taxRate" type="number" class="form-input" value="14" step="0.1" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">العملة</label>
+              <select id="currency" class="form-input">
+                <option value="EGP">جنيه مصري (ج.م)</option>
+                <option value="USD">دولار أمريكي ($)</option>
+                <option value="EUR">يورو (€)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">لغة النظام</label>
+              <select id="systemLanguage" class="form-input">
+                <option value="ar">العربية</option>
+                <option value="en">English</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="saveGeneralSettings()">
+            💾 حفظ الإعدادات
+          </button>
+        </div>
+
+        <!-- إعدادات الفاتورة -->
+        <div id="receipt-settings" class="tab-content" style="display: none;">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">عرض الفاتورة</label>
+              <select id="receiptWidth" class="form-input">
+                <option value="300px">صغير (300px)</option>
+                <option value="400px">متوسط (400px)</option>
+                <option value="500px">كبير (500px)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">حجم الخط</label>
+              <select id="fontSize" class="form-input">
+                <option value="12px">صغير (12px)</option>
+                <option value="14px">متوسط (14px)</option>
+                <option value="16px">كبير (16px)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">رأس الفاتورة (اختياري)</label>
+              <textarea id="receiptHeader" class="form-input" rows="3" placeholder="نص إضافي في أعلى الفاتورة"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">ذيل الفاتورة</label>
+              <textarea id="receiptFooter" class="form-input" rows="3" placeholder="شكراً لتسوقكم معنا"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">
+                <input id="showLogo" type="checkbox" checked /> إظهار شعار المتجر
+              </label>
+            </div>
+            <div class="form-group">
+              <label class="form-label">
+                <input id="showQR" type="checkbox" checked /> إظهار رمز QR
+              </label>
+            </div>
+          </div>
+          <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+            <button class="btn btn-primary" onclick="saveReceiptSettings()">
+              💾 حفظ إعدادات الفاتورة
+            </button>
+            <button class="btn btn-success" onclick="testPrint()">
+              🖨️ اختبار الطباعة
+            </button>
+            <button class="btn btn-outline" onclick="testThermalPrint()">
+              🔥 اختبار الطباعة الحرارية
+            </button>
+          </div>
+        </div>
+
+        <!-- إعدادات الطابعات -->
+        <div id="printers-settings" class="tab-content" style="display: none;">
+          <div class="alert alert-info">
+            <span>🖨️</span>
+            <div>
+              <strong>الطابعات المتاحة:</strong><br>
+              يمكنك اختبار الطباعة على أي طابعة مباشرة من هنا
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+            <button class="btn btn-primary" onclick="loadAvailablePrinters()">
+              🔄 تحديث قائمة الطابعات
+            </button>
+            <button class="btn btn-success" onclick="testPrintOnAllPrinters()">
+              🖨️ اختبار جميع الطابعات
+            </button>
+          </div>
+
+          <div id="printers-list" class="table-container">
+            <div class="section-title">
+              <span>🖨️</span>
+              الطابعات المكتشفة
+            </div>
+            <div id="printers-grid" style="display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));">
+              <div class="alert alert-warning">
+                <span>⏳</span>
+                <div>جاري البحث عن الطابعات المتاحة...</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-card" style="margin-top: 1.5rem;">
+            <div class="section-title">
+              <span>⚙️</span>
+              إعدادات الطباعة المتقدمة
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label">الطابعة الافتراضية</label>
+                <select id="defaultPrinter" class="form-input">
+                  <option value="">اختر الطابعة الافتراضية</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">جودة الطباعة</label>
+                <select id="printQuality" class="form-input">
+                  <option value="draft">مسودة (سريع)</option>
+                  <option value="normal" selected>عادي</option>
+                  <option value="high">عالي الجودة</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">عدد النسخ الافتراضي</label>
+                <input id="defaultCopies" type="number" class="form-input" value="1" min="1" max="10" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">
+                  <input id="autoSilentPrint" type="checkbox" /> طباعة صامتة تلقائية
+                </label>
+              </div>
+              <div class="form-group">
+                <label class="form-label">
+                  <input id="printBackground" type="checkbox" checked /> طباعة الخلفيات والألوان
+                </label>
+              </div>
+              <div class="form-group">
+                <label class="form-label">
+                  <input id="enablePrintPreview" type="checkbox" checked /> إظهار معاينة الطباعة
+                </label>
+              </div>
+              <div class="form-group">
+                <label class="form-label">
+                  <input id="autoPrintReceipt" type="checkbox" checked /> طباعة تلقائية بعد إتمام البيع
+                </label>
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="savePrintSettings()">
+              💾 حفظ إعدادات الطباعة
+            </button>
+          </div>
+        </div>
+
+        <!-- إعدادات الكاميرات -->
+        <div id="cameras-settings" class="tab-content" style="display: none;">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">اسم الكاميرا</label>
+              <input id="cameraName" type="text" class="form-input" placeholder="كاميرا المدخل الرئيسي" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">الموقع</label>
+              <input id="cameraLocation" type="text" class="form-input" placeholder="المدخل الرئيسي" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">عنوان IP</label>
+              <input id="cameraIP" type="text" class="form-input" placeholder="192.168.1.100" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">المنفذ (Port)</label>
+              <input id="cameraPort" type="number" class="form-input" placeholder="80" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">اسم المستخدم</label>
+              <input id="cameraUsername" type="text" class="form-input" placeholder="admin" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">كلمة المرور</label>
+              <input id="cameraPassword" type="password" class="form-input" placeholder="password" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">نوع الكاميرا</label>
+              <select id="cameraType" class="form-input">
+                <option value="ip">كاميرا IP</option>
+                <option value="usb">كاميرا USB</option>
+                <option value="rtsp">RTSP Stream</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <button class="btn btn-primary" onclick="addCamera()">
+                ➕ إضافة كاميرا
+              </button>
+            </div>
+          </div>
+
+          <div class="table-container">
+            <div class="section-title">
+              <span>📹</span>
+              قائمة الكاميرات
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>الاسم</th>
+                  <th>الموقع</th>
+                  <th>العنوان</th>
+                  <th>النوع</th>
+                  <th>الحالة</th>
+                  <th>التسجيل</th>
+                  <th>الإجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="cameras-list"></tbody>
+            </table>
+          </div>
+        </div>
+
+
+  <!-- إدارة المستخدمين -->
+<div id="users-settings" class="tab-content" style="display: none;">
+  <div class="form-grid">
+    <div class="form-group">
+      <label class="form-label">اسم المستخدم</label>
+      <input id="newUsername" type="text" class="form-input" placeholder="اسم المستخدم الجديد" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">كلمة المرور</label>
+      <input id="newPassword" type="password" class="form-input" placeholder="كلمة المرور" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">الدور</label>
+      <select id="newUserRole" class="form-input">
+        <option value="cashier">كاشير</option>
+        <option value="admin">مدير</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <button id="addUserBtn" class="btn btn-primary" onclick="addUser()">
+        ➕ إضافة مستخدم
+      </button>
+    </div>
+  </div>
+
+  <div class="table-container">
+    <div class="section-title">
+      <span>👥</span>
+      قائمة المستخدمين
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>اسم المستخدم</th>
+          <th>الدور</th>
+          <th>الإجراءات</th>
+        </tr>
+      </thead>
+      <tbody id="users-list"></tbody>
+    </table>
+  </div>
+</div>
+
+        <!-- إعدادات النسخ الاحتياطي -->
+        <div id="backup-settings" class="tab-content" style="display: none;">
+          <div class="alert alert-info">
+            <span>💡</span>
+            <div>
+              <strong>معلومة:</strong> يتم حفظ البيانات تلقائياً في المتصفح
+            </div>
+          </div>
+          
+          <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            <button class="btn btn-primary" onclick="exportAllData()">
+              📤 تصدير جميع البيانات
+            </button>
+            <button class="btn btn-warning" onclick="importAllData()">
+              📥 استيراد البيانات
+            </button>
+            <button class="btn btn-danger" onclick="clearAllData()">
+              🗑️ مسح جميع البيانات
+            </button>
+          </div>
+        </div>
+
+        <!-- إعدادات الترخيص -->
+        <div id="license-settings" class="tab-content" style="display: none;">
+          <div class="alert alert-success">
+            <span>✅</span>
+            <div>
+              <strong>Plate POS System</strong><br>
+              الإصدار 2.0 المتقدم<br>
+              المطور: AS3G<br>
+              للتواصل: 01556773660
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">حالة التفعيل</label>
+            <div id="licenseStatus" class="activation-status inactive">
+              ❌ غير مفعل
+            </div>
+          </div>
+          
+          <button class="btn btn-primary" onclick="document.getElementById('activationModal').classList.add('show')">
+            🔑 إعادة تفعيل البرنامج
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+// وظائف إضافية للنسخ الاحتياطي
+function exportAllData() {
+  const allData = {
+    products: products,
+    customers: customers,
+    sales: sales,
+    settings: settings,
+    users: users,
+    exportDate: new Date().toISOString()
+  };
+  
+  const dataStr = JSON.stringify(allData, null, 2);
+  const dataBlob = new Blob([dataStr], {type: 'application/json'});
+  
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(dataBlob);
+  link.download = `plate_pos_backup_${new Date().toISOString().split('T')[0]}.json`;
+  link.click();
+  
+  showNotification('تم تصدير البيانات بنجاح! 📤', 'success');
+}
+
+function importAllData() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json';
+  
+  input.onchange = function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const data = JSON.parse(e.target.result);
+        
+        if (confirm('هل أنت متأكد من استيراد البيانات؟ سيتم استبدال البيانات الحالية!')) {
+          products = data.products || [];
+          customers = data.customers || [];
+          sales = data.sales || [];
+          settings = {...settings, ...data.settings} || settings;
+          users = data.users || users;
+          
+          saveData();
+          location.reload(); // إعادة تحميل الصفحة
+        }
+      } catch (error) {
+        showNotification('خطأ في قراءة الملف! ❌', 'error');
+      }
+    };
+    reader.readAsText(file);
+  };
+  
+  input.click();
+}
+
+function clearAllData() {
+  if (confirm('هل أنت متأكد من حذف جميع البيانات؟ هذا الإجراء لا يمكن التراجع عنه!')) {
+    if (confirm('تأكيد نهائي: سيتم حذف جميع المنتجات والعملاء والمبيعات!')) {
+      localStorage.clear();
+      location.reload();
+    }
+  }
+}
+</script>
+
+<script src="script.js"></script>
+</body>
+</html>

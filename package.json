@@ -1,0 +1,46 @@
+{
+  "name": "as3g-pos",
+  "version": "1.0.0",
+  "description": "نظام إدارة المبيعات - محل موبيلات من تطوير AS3G",
+  "author": "AS3G",
+  "contact": "01556773660",
+  "main": "electron-main.js",
+  "scripts": {
+    "start": "electron .",
+    "package": "electron-builder --dir",
+    "dist": "electron-builder",
+    "build-encrypted": "node build-and-encrypt.js"
+  },
+  "build": {
+    "appId": "com.as3g.pos",
+    "productName": "AS3G POS",
+    "directories": {
+      "buildResources": "assets",
+      "output": "dist"
+    },
+    "files": [
+      "**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ],
+      "certificateFile": null,
+      "certificatePassword": null
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "forceCodeSigning": false
+  },
+  "devDependencies": {
+    "electron": "^26.6.10",
+    "electron-builder": "^24.13.3"
+  },
+  "keywords": [],
+  "license": "ISC"
+}

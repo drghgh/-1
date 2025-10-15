@@ -1,0 +1,124 @@
+{
+  "products": [
+    {
+      "id": 2,
+      "name": "قميص قطني",
+      "price": 200,
+      "cost": 150,
+      "stock": 16,
+      "category": "ملابس",
+      "barcode": "2345678901",
+      "minStock": 5,
+      "expiry": null
+    },
+    {
+      "id": 3,
+      "name": "عصير برتقال",
+      "price": 15,
+      "cost": 10,
+      "stock": 34,
+      "category": "طعام",
+      "barcode": "3456789012",
+      "minStock": 10,
+      "expiry": "2024-12-31"
+    },
+    {
+      "id": 1758981126662,
+      "name": "111",
+      "price": 111111,
+      "cost": 1,
+      "stock": 109,
+      "category": "أخرى",
+      "minStock": 5,
+      "barcode": "11111",
+      "scaleCode": null,
+      "isByWeight": false,
+      "unit": "قطعة",
+      "expiry": null,
+      "createdAt": "2025-09-27T13:52:06.662Z"
+    }
+  ],
+  "customers": [
+    {
+      "id": 1758981116284,
+      "name": "111",
+      "phone": "111",
+      "email": "11",
+      "address": "111",
+      "birthday": null,
+      "type": "عادي",
+      "loyaltyPoints": 0,
+      "totalPurchases": 0,
+      "lastVisit": "2025-09-27T13:51:56.284Z",
+      "createdAt": "2025-09-27T13:51:56.284Z"
+    }
+  ],
+  "sales": [
+    {
+      "id": 1758999952186,
+      "invoiceNumber": "INV-1758999952186",
+      "date": "2025-09-27",
+      "time": "١٠:٠٥:٥٢ م",
+      "cashier": "المدير",
+      "cashierUsername": "admin",
+      "cashierRole": "admin",
+      "userId": "admin",
+      "customer": "عميل عادي",
+      "items": [
+        {
+          "id": 3,
+          "name": "عصير برتقال",
+          "price": 15,
+          "cost": 10,
+          "stock": 43,
+          "category": "طعام",
+          "barcode": "3456789012",
+          "minStock": 10,
+          "expiry": "2024-12-31",
+          "quantity": 9
+        }
+      ],
+      "subtotal": 135,
+      "discount": 0,
+      "taxes": 0,
+      "total": 135,
+      "paymentMethod": "cash",
+      "createdAt": "2025-09-27T19:05:52.452Z",
+      "soldBy": "المدير (مدير)"
+    }
+  ],
+  "settings": {
+    "storeName": "Plate Store",
+    "storeAddress": "",
+    "storePhone": "",
+    "storeEmail": "",
+    "taxRate": 0,
+    "currency": "EGP",
+    "systemLanguage": "ar",
+    "receiptHeader": "",
+    "receiptFooter": "شكراً لتسوقكم معنا",
+    "showLogo": true,
+    "showQR": true,
+    "receiptWidth": "80mm",
+    "fontSize": "12px",
+    "scalePrefix": "20",
+    "scaleBarcodeLength": 13,
+    "printColor": "black",
+    "thermalPrinter": true
+  },
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin123",
+      "role": "admin",
+      "name": "المدير"
+    },
+    {
+      "username": "cashier",
+      "password": "cash123",
+      "role": "cashier",
+      "name": "الكاشير"
+    }
+  ],
+  "exportDate": "2025-09-27T19:23:56.680Z"
+}
